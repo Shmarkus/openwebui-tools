@@ -453,12 +453,24 @@ def get_cal_evts(service, calendar_id, number_of_events, from_time) -> list:
     #   "eventType": "default"
     # }
     for event in events:
-        out.append({
-            "start": event["start"].get("dateTime", event["start"].get("date")),
-            "summary": event["summary"],
-            # if the organizer displayName is None, then use the email
-            "calendar": event["organizer"].get("displayName", event["organizer"]["email"])
-        })
+        summary = "No summary found"
+        if "summary" in event:
+            summary = event["summary"]
+
+        organizer = "No organizer found"
+        if "organizer" in event:
+            organizer = event["organizer"].get(
+                "displayName", event["organizer"]["email"]
+            )
+
+        out.append(
+            {
+                "start": event["start"].get("dateTime", event["start"].get("date")),
+                "summary": summary,
+                # if the organizer displayName is None, then use the email
+                "calendar": organizer,
+            }
+        )
 
     return out
 
